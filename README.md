@@ -1,17 +1,31 @@
-# Ceylon Basket – React e-commerce (Vite)
+# Sirilak Sea Food, online store (front end demo)
 
-Online supermarket storefront for Sri Lanka: catalog, search, filters, cart, promo code (CEYLON10), checkout, mobile responsive, SEO meta + JSON-LD.
+React + Vite + Tailwind CSS v4 + Framer Motion. All data is dummy data kept in the browser (localStorage), so there is no backend yet.
 
-## Run
-    npm install
-    npm run dev        # http://localhost:5173
-    npm run build      # output in dist/
+## Run it
 
-## Structure
-- index.html – SEO meta tags, Open Graph, JSON-LD
-- src/main.js – components and product data (uses htm, no JSX build step)
-- src/styles.css – design tokens, light/dark theme, responsive rules
-- public/robots.txt, public/sitemap.xml
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+```
 
-## Next steps
-Replace the sample product array with an API, add real images, accounts, order history, and a payment gateway (e.g. PayHere). For per-product SEO, move to Next.js or add react-router with prerendering.
+## What is inside
+
+Shop (customer side)
+- Home is the shop: hero, delivery area and time slot picker, today's catch with filters, search and sort
+- Product page: price per kg, harbour, landing day, fresh or frozen, cut options with net weight after cleaning
+- Cart drawer, guest checkout with phone code (OTP), location pin, COD / PayHere / WEBXPAY (simulated)
+- Order confirmation and order tracking with a timed status timeline
+- Light, Dark and Sirilak brand themes, PDPA cookie banner and privacy page, company site entry page
+
+Staff area (`#admin`, pick a demo user)
+- Dashboard with live KPIs and charts
+- Orders: confirm, assign rider (shows availability and workload), status flow with timestamps, Google Maps link
+- Phone orders, riders, reports with date range and Excel export, users and roles, theme settings
+
+## Where things are
+- `src/lib/data.js` fish, cuts, areas, slots, riders, users and the demo order generator
+- `src/lib/store.jsx` app state (swap these functions for API calls when the backend is ready)
+- `src/pages/` shop pages, `src/admin/` staff pages, `src/components/` shared parts
+- Fish pictures are SVG illustrations in `src/components/FishArt.jsx`, replace with real photos later

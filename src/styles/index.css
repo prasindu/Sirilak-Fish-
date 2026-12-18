@@ -1,0 +1,231 @@
+@import "tailwindcss";
+@source "../";
+
+@custom-variant dark (&:where([data-skin="dark"], [data-skin="dark"] *));
+
+/* Theme tokens from the Sirilak logo: royal blue with a yellow sun.
+   The app sets data-skin on <html>: light, dark or brand. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-royal: var(--royal);
+  --color-royal-deep: var(--royal-deep);
+  --color-on-royal: var(--on-royal);
+  --color-ice: var(--ice);
+  --color-sun: var(--sun);
+  --color-on-sun: var(--on-sun);
+  --color-aqua: var(--aqua);
+  --color-navy: var(--navy);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root,
+:root[data-skin="light"] {
+  color-scheme: light;
+  --bg: #f7f9fe;
+  --surface: #edf2fc;
+  --raised: #ffffff;
+  --ink: #0f1a3d;
+  --muted: #4b587e;
+  --line: #dce4f4;
+  --royal: #344a92;
+  --royal-deep: #1c2a5e;
+  --on-royal: #ffffff;
+  --ice: #e4ecfb;
+  --aqua: #1fa2c7;
+  --navy: #0d1840;
+  --sun: #f2d022;
+  --on-sun: #1b1f33;
+  --ok: #13795b;
+  --warn: #8a5a00;
+  --bad: #b42318;
+}
+
+:root[data-skin="dark"] {
+  color-scheme: dark;
+  --bg: #070c1f;
+  --surface: #0d1530;
+  --raised: #121c3b;
+  --ink: #edf0fa;
+  --muted: #9aa5c8;
+  --line: #212c50;
+  --royal: #4f68d2;
+  --royal-deep: #2d3f92;
+  --on-royal: #ffffff;
+  --royal-text: #a9b9f7;
+  --ice: #172248;
+  --aqua: #4cc6e6;
+  --navy: #040919;
+  --sun: #f5d63d;
+  --on-sun: #1b1f33;
+  --ok: #4fd1a5;
+  --warn: #f5b454;
+  --bad: #ff8a80;
+}
+/* In dark mode royal is a fill colour; text and outlines use a lighter blue so they stay readable. */
+:root[data-skin="dark"] .text-royal { color: var(--royal-text); }
+:root[data-skin="dark"] .border-royal { border-color: var(--royal-text); }
+:root[data-skin="dark"] .bg-ice.text-royal, :root[data-skin="dark"] .bg-ice .text-royal { color: var(--royal-text); }
+:root[data-skin="dark"] .shadow-card { box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.8); }
+
+/* Sirilak brand: bold royal-blue fields, colours editable by admin */
+:root[data-skin="brand"] {
+  color-scheme: light;
+  --bg: #eef1fa;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --ink: #111939;
+  --muted: #444e73;
+  --line: #cfd6ee;
+  --royal: var(--brand-royal, #344a92);
+  --royal-deep: var(--brand-royal-deep, #1f2d5f);
+  --on-royal: #ffffff;
+  --ice: #dfe5f7;
+  --aqua: #1fa2c7;
+  --navy: var(--brand-royal-deep, #1f2d5f);
+  --sun: var(--brand-sun, #f2d022);
+  --on-sun: #1b1f33;
+  --ok: #13795b;
+  --warn: #8a5a00;
+  --bad: #b42318;
+}
+
+* { min-width: 0; }
+html { scroll-padding-top: 88px; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .3s ease, color .3s ease;
+}
+@layer base {
+  h1, h2, h3, .display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.01em; }
+}
+.tnum { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 3px solid var(--royal); outline-offset: 2px; border-radius: 10px; }
+input, select, textarea { font-size: 16px; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Animated sea in the hero */
+@keyframes wave { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-1.5deg) } 50% { transform: translateY(-6px) rotate(1.5deg) } }
+@keyframes swim { 0% { transform: translateX(-30%) } 100% { transform: translateX(130%) } }
+@keyframes swimback { 0% { transform: translateX(130%) scaleX(-1) } 100% { transform: translateX(-30%) scaleX(-1) } }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0 } 15% { opacity: .7 } 100% { transform: translateY(-120px); opacity: 0 } }
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@keyframes rays { 0%,100% { opacity: .55; transform: rotate(-4deg) } 50% { opacity: .9; transform: rotate(4deg) } }
+@keyframes caustic { from { background-position: 0 0, 0 0 } to { background-position: 400px 200px, -300px 300px } }
+.marquee { animation: marquee 40s linear infinite; }
+.rays { animation: rays 9s ease-in-out infinite; transform-origin: 50% 0; }
+.caustic { animation: caustic 30s linear infinite; }
+@keyframes shimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+.wave { animation: wave 14s linear infinite; }
+.wave-slow { animation: wave 22s linear infinite; }
+.bob { animation: bob 5s ease-in-out infinite; transform-origin: 50% 80%; }
+.swim { animation: swim 18s linear infinite; }
+.swimback { animation: swimback 24s linear infinite; }
+.bubble { animation: rise 6s ease-in infinite; }
+.skeleton { background: linear-gradient(90deg, var(--surface) 25%, var(--line) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave, .wave-slow, .bob, .swim, .swimback, .bubble, .skeleton, .marquee, .rays, .caustic { animation: none !important; }
+  .swimback { transform: scaleX(-1); }
+  .bubble { opacity: 0; }
+  * { scroll-behavior: auto !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+.spin-slow { animation: spin 14s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .spin-slow { animation: none; } }
+@keyframes belt { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.belt { animation: belt 30s linear infinite; }
+.belt-rev { animation-direction: reverse; }
+.belt-mask { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .belt { animation: none; }
+  .belt-mask { overflow-x: auto; mask-image: none; }
+}
+
+/* Welcome page colours. Light by default, dark when the site skin is dark. */
+.land {
+  --l-bg: #eef3fc; --l-ink: #0f1a3d; --l-head: #0d1840; --l-muted: #4b587e; --l-soft: #36426a;
+  --l-card: #ffffff; --l-chip: #e4ecfb; --l-line: rgba(52, 74, 146, .16); --l-faint: #6b7280;
+  --l-map: #dfe7f7; --l-accent: #344a92; --l-navy: #0d1840; --l-foot: #0a1233;
+  --l-glow: rgba(52, 74, 146, .14); --l-ring: #ffffff;
+  color-scheme: light;
+}
+[data-skin=dark] .land {
+  --l-bg: #070c1f; --l-ink: #dfe6fb; --l-head: #f4f6ff; --l-muted: #9aa7cf; --l-soft: #c3cdee;
+  --l-card: #0f1838; --l-chip: #16214a; --l-line: rgba(169, 185, 247, .16); --l-faint: #8a96bd;
+  --l-map: #16214a; --l-accent: #a9b9f7; --l-navy: #0d1530; --l-foot: #04070f;
+  --l-glow: rgba(79, 104, 210, .28); --l-ring: #1c2a5e;
+  color-scheme: dark;
+}
+/* Fallback when the browser has no view transitions: fade the colours while switching. */
+.land-switching, .land-switching * {
+  transition: background-color .6s ease, color .6s ease, border-color .6s ease, fill .6s ease, stroke .6s ease, box-shadow .6s ease !important;
+}
+/* The switch itself: the new theme grows as a circle from the button. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@keyframes ring-spin { to { transform: rotate(360deg) } }
+.ring-spin { animation: ring-spin 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ring-spin { animation: none } }
+/* hero fish columns: drift up (or down) forever */
+@keyframes vbelt { from { transform: translateY(0) } to { transform: translateY(-50%) } }
+.vbelt { animation: vbelt 40s linear infinite; }
+.vbelt-rev { animation-direction: reverse; }
+.vbelt-mask { mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+@media (prefers-reduced-motion: reduce) { .vbelt { animation: none; } }
+
+/* Gateway: the fish mosaic drifts slowly (the list is doubled, so -50% loops seamlessly) */
+@keyframes gw-up { from { transform: translateY(0) } to { transform: translateY(-50%) } }
+@keyframes gw-down { from { transform: translateY(-50%) } to { transform: translateY(0) } }
+
+/* Sign in and register: plain CSS for the layout so it never depends on new utility classes being generated */
+.auth-page { position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 40px;
+  background: radial-gradient(90% 70% at 50% 0%, #22357f 0%, #0d1840 55%, #091030 100%); }
+.auth-top { position: relative; z-index: 2; width: 100%; max-width: 1080px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auth-card { position: relative; z-index: 2; margin: auto; width: 100%; max-width: 1040px; margin-top: 28px; display: grid; grid-template-columns: 1fr;
+  border-radius: 28px; overflow: hidden; background: var(--raised); box-shadow: 0 50px 100px -40px rgba(0, 0, 0, .7); }
+.auth-art { position: relative; overflow: hidden; background: #f2d022; color: #0d1840; padding: 24px 24px 20px; }
+.auth-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 3.2vw, 2.6rem); line-height: 1.05; }
+.auth-sub { margin-top: 10px; color: rgba(13, 24, 64, .72); font-size: 16px; max-width: 34ch; }
+.auth-fan, .auth-perks { display: none; }
+.auth-form { padding: 22px 20px 30px; }
+.auth-inner { width: 100%; max-width: 400px; margin: 0 auto; }
+.auth-tabs { display: flex; gap: 4px; width: 100%; max-width: 400px; margin: 0 auto 28px; padding: 4px; border-radius: 999px; background: var(--surface); }
+.auth-tabs a { position: relative; flex: 1; text-align: center; padding: 10px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.auth-tabs a.on { color: var(--ink); }
+.auth-tabs .pill { position: absolute; inset: 0; border-radius: 999px; background: var(--raised); box-shadow: 0 4px 14px -6px rgba(13, 24, 64, .35); }
+@media (min-width: 900px) {
+  .auth-page { padding: 28px 32px 48px; }
+  .auth-card { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); min-height: 620px; }
+  .auth-art { padding: 44px 40px 36px; display: flex; flex-direction: column; }
+  .auth-fan { display: block; position: relative; height: 210px; margin: 28px 0 8px; }
+  .auth-fan img { position: absolute; top: 10px; width: 40%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; border: 5px solid #fff; box-shadow: 0 24px 40px -20px rgba(13, 24, 64, .6); }
+  .auth-perks { display: grid; gap: 10px; margin-top: auto; font-weight: 600; font-size: 15px; }
+  .auth-perks li { display: flex; align-items: center; gap: 10px; }
+  .auth-perks svg { color: #344a92; flex-shrink: 0; }
+  .auth-form { padding: 40px 48px; display: flex; flex-direction: column; justify-content: center; }
+}
+.auth-back-short { display: none; }
+@media (max-width: 480px) { .auth-back-long { display: none; } .auth-back-short { display: inline; } }
