@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { lockScroll } from '../../lib/scrollLock.js'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ShoppingBag, Sun, Moon, Fish, Scissors, Truck, Banknote, Phone, MessageCircle, MapPin, Clock, Star, Plus, Store } from 'lucide-react'
 import Logo from '../../components/brand/Logo.jsx'
@@ -74,11 +75,7 @@ export default function Landing({ onShop, start }) {
     if (el) scroller.current.scrollTo({ top: el.offsetTop - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   // While the welcome page is open, the shop behind it must not scroll, so only one scrollbar shows.
-  useEffect(() => {
-    const root = document.documentElement, prev = root.style.overflow
-    root.style.overflow = 'hidden'
-    return () => { root.style.overflow = prev }
-  }, [])
+  useEffect(() => lockScroll(), [])
   // opened from an "About Sirilak" link: go straight to that section
   useEffect(() => {
     if (!start) return

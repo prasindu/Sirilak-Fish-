@@ -240,7 +240,12 @@ export function seedOrders(now = new Date()) {
       })
     }
   }
-  return orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  // Give the demo customer Amaya (c1) a history: one order on the way and a few older ones.
+  const amaya = { name: 'Amaya Perera', phone: '077 123 4567', email: 'amaya@example.com', address: '12/4, Temple Road, near the Keells', area: 'nugegoda', accountId: 'c1', lat: 6.8649, lng: 79.8997 }
+  const pickFor = [orders.find(o => o.status === 'Out for Delivery'), ...orders.filter(o => o.status === 'Delivered').filter((_, i) => i % 23 === 5).slice(0, 4), orders.find(o => o.status === 'Cancelled')]
+  for (const o of pickFor.filter(Boolean)) o.customer = { ...o.customer, ...amaya }
+  return orders
 }
 
 function buildHistory(status, at, r = Math.random) {

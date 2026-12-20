@@ -5,7 +5,7 @@ import { useStore } from '../../../lib/store.jsx'
 import { go } from '../../../app/router.js'
 import { lkr, kg, dt, cls } from '../../../lib/format.js'
 import { areaById, ymd } from '../../../data/catalog.js'
-import { Button, Field, Input, StatusBadge } from '../../../components/ui/UI.jsx'
+import { Button, Input, StatusBadge } from '../../../components/ui/UI.jsx'
 import MessagePreview from '../components/MessagePreview.jsx'
 
 const FLOW = [
@@ -109,44 +109,96 @@ export function OrderPage({ no }) {
   )
 }
 
+// Accepts "SRL-10452", "srl 10452" or just "10452".
+const cleanNo = v => { const d = v.trim().toUpperCase().replace(/\s+/g, '').replace(/^SRL-?/, ''); return /^\d+$/.test(d) ? `SRL-${d}` : v.trim().toUpperCase() }
+const ACTIVE = ['Pending', 'Confirmed', 'Assigned', 'Out for Delivery']
+
+function MiniProgress({ status }) {
+  const step = FLOW.findIndex(f => f[0] === status)
+  return (
+    <div className="mt-3 flex gap-1" aria-label={`Step ${step + 1} of ${FLOW.length}`}>
+      {FLOW.map((f, i) => <span key={f[0]} className={cls('h-1.5 flex-1 rounded-full', i <= step ? (i === step ? 'bg-sun' : 'bg-royal') : 'bg-line')} />)}
+    </div>
+  )
+}
+
+function OrderRow({ o, live }) {
+  const items = o.items.map(x => x.name).join(', ')
+  return (
+    <li>
+      <a href={`#order-${o.no}`} className="block rounded-2xl border border-line bg-raised p-4 transition hover:border-royal hover:shadow-[0_12px_30px_-20px_rgba(13,24,64,.5)]">
+        <div className="flex items-start justify-between gap-3">
+          <span className="min-w-0">
+            <span className="font-bold">{o.no}</span>
+            <span className="block truncate text-sm text-muted">{dt(o.createdAt)} · {items}</span>
+          </span>
+          <span className="flex shrink-0 flex-col items-end gap-1"><StatusBadge status={o.status} /><span className="tnum text-sm font-semibold">{lkr(o.total)}</span></span>
+        </div>
+        {live && <><MiniProgress status={o.status} /><p className="mt-2 text-xs text-muted">Delivery {o.slot?.dayLabel ? `${o.slot.dayLabel}, ` : ''}{o.slot?.time}</p></>}
+      </a>
+    </li>
+  )
+}
+
 export function TrackPage({ notFound }) {
-  const { orders, customer } = useStore()
+  const { orders, me } = useStore()
   const [no, setNo] = useState(notFound || '')
-  const [phone, setPhone] = useState('')
-  const [err, setErr] = useState(notFound ? 'We could not find that order.' : '')
-  const mine = customer ? orders.filter(o => o.customer.phone === customer.phone).slice(0, 5) : []
+  const [err, setErr] = useState(notFound ? `We could not find order ${notFound}. Check the number on your SMS or email.` : '')
+  const [tab, setTab] = useState('active')
   const find = e => {
     e.preventDefault()
-    const n = no.trim().toUpperCase().replace(/^(\d)/, 'SRL-$1')
-    const o = orders.find(x => x.no === n && x.customer.phone.replace(/\D/g, '').endsWith(phone.replace(/\D/g, '').slice(-4)))
-    if (o && phone.replace(/\D/g, '').length >= 4) go(`order-${o.no}`)
-    else setErr('No order matches that number and phone. Check both and try again.')
+    if (!no.trim()) { setErr('Type your order ID, for example SRL-10452.'); return }
+    const n = cleanNo(no)
+    if (orders.some(x => x.no === n)) go(`order-${n}`)
+    else setErr(`We could not find order ${n}. Check the number on your SMS or email.`)
   }
-  const sample = orders.find(o => o.status === 'Out for Delivery') || orders[0]
+  const mine = me ? orders.filter(o => o.customer.accountId === me.id || (o.customer.phone || '').replace(/\D/g, '') === me.phone).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : []
+  const active = mine.filter(o => ACTIVE.includes(o.status)), past = mine.filter(o => !ACTIVE.includes(o.status))
+  const list = tab === 'active' ? active : past
+  const samples = [orders.find(o => o.status === 'Out for Delivery'), orders.find(o => o.status === 'Confirmed'), orders.find(o => o.status === 'Delivered')].filter(Boolean)
   return (
-    <div className="mx-auto max-w-xl px-4 pt-14">
+    <div className="mx-auto max-w-2xl px-4 pt-14">
       <h1 className="text-4xl font-extrabold">Track your order</h1>
-      <p className="mt-2 text-muted">Enter your order number and the last 4 digits of your phone.</p>
-      <form onSubmit={find} className="mt-8 space-y-4 rounded-3xl border border-line bg-raised p-6">
-        <Field label="Order number"><Input value={no} onChange={e => setNo(e.target.value)} placeholder="SRL-10345" /></Field>
-        <Field label="Last 4 digits of your phone"><Input value={phone} onChange={e => setPhone(e.target.value)} inputMode="numeric" placeholder="4567" /></Field>
-        {err && <p className="text-sm text-bad">{err}</p>}
-        <Button type="submit" size="lg" className="w-full"><Search size={18} /> Find my order</Button>
-      </form>
-      {sample && <p className="mt-4 text-sm text-muted">Try the demo: order <button className="font-semibold text-royal underline underline-offset-2" onClick={() => { setNo(sample.no); setPhone(sample.customer.phone.slice(-4)); setErr('') }}>{sample.no}</button></p>}
-      {mine.length > 0 && (
-        <div className="mt-10">
-          <h2 className="font-sans text-lg font-bold">Your recent orders</h2>
-          <ul className="mt-3 space-y-2">
-            {mine.map(o => (
-              <li key={o.no}><a href={`#order-${o.no}`} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-raised p-4 hover:border-royal">
-                <span><span className="font-bold">{o.no}</span><span className="block text-sm text-muted">{dt(o.createdAt)} · {lkr(o.total)}</span></span>
-                <StatusBadge status={o.status} />
-              </a></li>
-            ))}
-          </ul>
+      <p className="mt-2 text-muted">Type the order ID from your SMS or email. You can look up old orders too.</p>
+      <form onSubmit={find} className="mt-8 rounded-3xl border border-line bg-raised p-5 sm:p-6">
+        <label htmlFor="track-no" className="mb-1.5 block text-sm font-semibold">Order ID</label>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Input id="track-no" value={no} onChange={e => { setNo(e.target.value); setErr('') }} placeholder="SRL-10452" autoComplete="off" className="tnum text-lg uppercase sm:flex-1" />
+          <Button type="submit" size="lg" className="shrink-0"><Search size={18} /> Track order</Button>
         </div>
-      )}
+        {err && <p className="mt-3 text-sm text-bad" role="alert">{err}</p>}
+        {samples.length > 0 && (
+          <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">Demo orders:
+            {samples.map(o => <button type="button" key={o.no} onClick={() => go(`order-${o.no}`)} className="rounded-full bg-surface px-3 py-1 font-semibold text-royal hover:bg-ice">{o.no} · {o.status}</button>)}
+          </p>
+        )}
+      </form>
+
+      <section className="mt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-sans text-xl font-bold">Your orders</h2>
+          {me && (
+            <div className="flex rounded-full bg-surface p-1 text-sm font-semibold" role="tablist">
+              {[['active', `In progress (${active.length})`], ['past', `Past orders (${past.length})`]].map(([k, l]) => (
+                <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cls('relative whitespace-nowrap rounded-full px-3.5 py-1.5', tab === k ? 'text-ink' : 'text-muted')}>
+                  {tab === k && <motion.span layoutId="track-tab" className="absolute inset-0 rounded-full bg-raised shadow-sm" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+                  <span className="relative">{l}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {!me ? (
+          <div className="mt-4 flex flex-col items-start gap-3 rounded-3xl border border-dashed border-line p-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-muted">Sign in to see every order you have placed, old and new, in one list.</p>
+            <Button variant="outline" onClick={() => go('login~track')}>Sign in</Button>
+          </div>
+        ) : list.length ? (
+          <ul className="mt-4 space-y-3">{list.map(o => <OrderRow key={o.no} o={o} live={tab === 'active'} />)}</ul>
+        ) : (
+          <p className="mt-4 rounded-3xl border border-dashed border-line p-6 text-muted">{tab === 'active' ? 'Nothing on the way right now.' : 'No past orders yet.'} <a href="#shop" className="font-semibold text-royal">Browse today’s catch</a></p>
+        )}
+      </section>
     </div>
   )
 }

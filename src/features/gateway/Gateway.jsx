@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { lockScroll } from '../../lib/scrollLock.js'
 import { motion } from 'framer-motion'
 import { ShoppingBag, ArrowRight, Phone, Globe, UserRound, MapPin } from 'lucide-react'
 import Logo from '../../components/brand/Logo.jsx'
@@ -15,11 +16,7 @@ export default function Gateway({ onShop, onWebsite }) {
   const { me } = useStore()
   const [calm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const tel = `tel:${SITE.phone.replace(/\s/g, '')}`
-  useEffect(() => {
-    const root = document.documentElement, prev = root.style.overflow
-    root.style.overflow = 'hidden'
-    return () => { root.style.overflow = prev }
-  }, [])
+  useEffect(() => lockScroll(), [])
   const rise = d => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: .8, ease } })
 
   return (
